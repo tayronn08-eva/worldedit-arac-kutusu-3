@@ -1,0 +1,51 @@
+name: APK derle
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+
+      - name: www klasorunu hazirla
+        run: |
+          mkdir -p www
+          cp index.html three.min.js jspdf.umd.min.js www/
+
+      - name: Node kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Java kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Paketleri kur
+        run: npm install
+
+      - name: Android projesi olustur
+        run: npx cap add android
+
+      - name: Web dosyalarini Android'e kopyala
+        run: npx cap sync android
+
+      - name: APK derle (debug)
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: APK'yi yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: WorldEdit-Arac-Kutusu-3-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
