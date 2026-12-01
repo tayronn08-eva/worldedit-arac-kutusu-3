@@ -43,9 +43,12 @@ jobs:
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon
 
+      - name: APK dosyalarini listele
+        run: find android -name "*.apk"
+
       - name: APK'yi yukle
         uses: actions/upload-artifact@v4
         with:
           name: WorldEdit-Arac-Kutusu-3-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/**/*.apk
           if-no-files-found: error
