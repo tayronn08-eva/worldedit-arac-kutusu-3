@@ -5,6 +5,9 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -43,12 +46,9 @@ jobs:
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: APK dosyalarini listele
-        run: find android -name "*.apk"
-
-      - name: APK'yi yukle
-        uses: actions/upload-artifact@v4
+      - name: Release olustur
+        uses: softprops/action-gh-release@v2
         with:
-          name: WorldEdit-Arac-Kutusu-3-apk
-          path: android/**/*.apk
-          if-no-files-found: error
+          tag_name: surum-${{ github.run_number }}
+          name: WorldEdit Araç Kutusu 3 (${{ github.run_number }})
+          files: android/**/*.apk
